@@ -381,14 +381,14 @@
         // =========================================================================
         // 2. INTEGRAÇÃO DO ENVIO DE EMAIL (EmailJS / Formspree / API própria)
         // =========================================================================
-        /**
+        
          * Função pronta para integração com um serviço real de envio de emails.
          * Para ativar no seu site www.nunomendonca.com, descomente uma das opções abaixo.
          *
-         * @param {string} email          - Email do jogador
-         * @param {string} name           - Nome ou alcunha do jogador
-         * @param {string} scoreFormatted - Pontuação final formatada em Euros (ex.: "18.500 €")
-         */
+         @param {string} email          - Email do jogador
+         @param {string} name           - Nome ou alcunha do jogador
+         @param {string} scoreFormatted - Pontuação final formatada em Euros (ex.: "18.500 €")
+         
         async function sendWelcomeEmail(email, name, scoreFormatted) {
             console.info(`[sendWelcomeEmail] Envio preparado para ${email} (${name}) — Património: ${scoreFormatted}`);
 
