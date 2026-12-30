@@ -270,7 +270,7 @@
                             </div>
                             <h3 class="font-display text-base font-medium text-charcoal mb-1.5">Classificação Registada com Sucesso</h3>
                             <p class="text-xs text-muted-text font-light leading-relaxed mb-4">
-                                Foi enviado um email com informações exclusivas de <strong class="text-charcoal font-medium">Nuno Mendonça (www.nunomendonca.com)</strong> e o resumo da sua pontuação.
+                                Os seus dados foram registados com sucesso para <strong class="text-charcoal font-medium">Nuno Mendonça (www.nunomendonca.com)</strong>. Em breve entraremos em contacto!
                             </p>
                             <button id="playAgainBtn2" type="button" class="btn-primary px-8 py-2.5 text-[11px] uppercase tracking-[0.2em] font-medium cursor-pointer">
                                 Voltar a Jogar
@@ -379,37 +379,32 @@
         }
 
         // =========================================================================
-        // 2. INTEGRAÇÃO DO ENVIO DE EMAIL (EmailJS / Formspree / API própria)
+        // 2. INTEGRAÇÃO DO ENVIO DE EMAIL (Formspree ativo)
         // =========================================================================
-        
-         * Função pronta para integração com um serviço real de envio de emails.
-         * Para ativar no seu site www.nunomendonca.com, descomente uma das opções abaixo.
-         *
-         @param {string} email          - Email do jogador
-         @param {string} name           - Nome ou alcunha do jogador
-         @param {string} scoreFormatted - Pontuação final formatada em Euros (ex.: "18.500 €")
-         
+        /**
+         * Envia o nome, email e pontuação final para o Formspree,
+         * para que Nuno Mendonça receba os dados por email.
+         */
         async function sendWelcomeEmail(email, name, scoreFormatted) {
-            console.info(`[sendWelcomeEmail] Envio preparado para ${email} (${name}) — Património: ${scoreFormatted}`);
-
-            
-            // OPÇÃO A: Formspree (Simples e gratuito)
-            // 1. Crie um formulário em https://formspree.io/ e substitua O_SEU_ID
-            await fetch('https://formspree.io/f/xljnvgky', {
+            const response = await fetch('https://formspree.io/f/xljnvgky', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
                 body: JSON.stringify({
                     email: email,
                     name: name,
                     score: scoreFormatted,
-                    subject: `Obrigado por jogar! A sua classificação: ${scoreFormatted} | Nuno Mendonça`,
-                    message: `Olá ${name},\n\nParabéns pelos ${scoreFormatted} acumulados em "A Corrida pelo Imóvel Perfeito"!\nVisite www.nunomendonca.com para descobrir oportunidades imobiliárias exclusivas.\n\nCom os melhores cumprimentos,\nNuno Mendonça`
+                    subject: `Novo registo no jogo: ${name} (${scoreFormatted})`,
+                    message: `Nome: ${name}\nEmail: ${email}\nPontuação final: ${scoreFormatted}`
                 })
             });
-            
 
-            // Simulação assíncrona bem-sucedida para o ambiente de preview
-            return Promise.resolve({ ok: true });
+            if (!response.ok) {
+                throw new Error('Erro ao enviar registo para o Formspree.');
+            }
+            return response.json();
         }
 
         function saveLeaderboardEntry(name, scoreValue) {
@@ -840,7 +835,7 @@
             let obs;
 
             if (canSpawnGoldHouse && roll < 0.08) {
-                // Moradia Dourada (+50.000 € de bónus, elevada no ar para ser mais difícil de apanhar)
+                // Moradia Dourada (+25.000 € de bónus, elevada no ar para ser mais difícil de apanhar)
                 goldHousesSpawned++;
                 const floatOffset = 95 + Math.floor(Math.random() * 145);
                 obs = {
@@ -1654,7 +1649,7 @@
                     ctx.fillRect(o.x + 18 + w * 9, o.y + o.h / 2 - 4, 4, 3);
                 }
             } else if (o.type === 'gold_house') {
-                // Moradia Dourada (+50.000 € bónus) com grande destaque visual
+                // Moradia Dourada (+25.000 € bónus) com grande destaque visual
                 ctx.globalAlpha = o.hit ? 0.35 : 1;
                 const roofH = 22;
                 const bodyY = o.y + roofH;
@@ -1810,7 +1805,7 @@
                 // 1. Guardar no Top 10 em localStorage (sem expor email publicamente)
                 saveLeaderboardEntry(name, finalScore);
 
-                // 2. Chamar a função preparada para envio de email
+                // 2. Enviar nome, email e pontuação para o Formspree
                 await sendWelcomeEmail(email, name, scoreFormatted);
 
                 // 3. Mostrar confirmação elegante
