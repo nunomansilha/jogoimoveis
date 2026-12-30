@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nuno Mendonça | Imobiliário — A Corrida pelo Imóvel Perfeito</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografia Geométrica Fina e Moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F8F8F6',
+                        charcoal: '#141414',
+                        bronze: '#B89B5E',
+                        'bronze-dark': '#9C8147',
+                        'muted-line': '#E2E0DC',
+                        'muted-text': '#6E6D6A'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F8F6;
+            color: #141414;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Estilo Editorial e Linhas Finas */
+        .editorial-border {
+            border: 1px solid #E2E0DC;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            background-color: #FFFFFF;
+            border: 1px solid #E2E0DC;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        @media (max-width: 640px) {
+            .canvas-wrapper {
+                height: 380px;
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        /* Animações subtis */
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Botões Minimalistas */
+        .btn-primary {
+            background-color: #141414;
+            color: #F8F8F6;
+            border: 1px solid #141414;
+            transition: all 0.25s ease;
+        }
+        .btn-primary:hover {
+            background-color: #B89B5E;
+            border-color: #B89B5E;
+            color: #FFFFFF;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #141414;
+            border: 1px solid #141414;
+            transition: all 0.25s ease;
+        }
+        .btn-outline:hover {
+            background-color: #141414;
+            color: #F8F8F6;
+        }
+
+        /* Inputs Editoriais */
+        .editorial-input {
+            background-color: #F8F8F6;
+            border: 1px solid #E2E0DC;
+            color: #141414;
+            transition: border-color 0.2s ease;
+        }
+        .editorial-input:focus {
+            outline: none;
+            border-color: #B89B5E;
+            background-color: #FFFFFF;
+        }
+
+        /* Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8F8F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4D1CA;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B89B5E;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-bronze selection:text-white">
+
+    <!-- CABEÇALHO MINIMALISTA -->
+    <header class="w-full border-b border-muted-line bg-paper/90 backdrop-blur-sm sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <!-- Marca -->
+            <a href="https://www.nunomendonca.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group">
+                <div class="w-2.5 h-2.5 bg-bronze transition-transform group-hover:rotate-45"></div>
+                <span class="font-display text-xs sm:text-sm tracking-[0.22em] font-medium uppercase text-charcoal">
+                    Nuno Mendonça <span class="text-muted-text font-light mx-1">|</span> <span class="text-muted-text font-normal">Imobiliário</span>
+                </span>
+            </a>
+
+            <!-- Controlos Discretos -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <!-- Botão Som -->
+                <button id="soundToggleBtn" type="button" aria-label="Ligar ou desligar som" class="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-muted-text hover:text-charcoal transition-colors p-2">
+                    <svg id="soundIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <svg id="soundIconOff" class="w-4 h-4 hidden text-bronze" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <span id="soundText" class="hidden sm:inline">Som</span>
+                </button>
+
+                <!-- Botão Scroll para Classificação -->
+                <button id="scrollLeaderboardBtn" type="button" class="hidden text-[11px] uppercase tracking-[0.15em] text-charcoal hover:text-bronze border-b border-transparent hover:border-bronze transition-all py-1">
+                    Classificação
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-grow w-full py-6 sm:py-8">
+
+        <!-- Título Editorial -->
+        <section class="max-w-5xl mx-auto px-5 sm:px-8 mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-bronze font-medium mb-1.5">Edição Exclusiva • www.nunomendonca.com</p>
+                <h1 class="font-display text-2xl sm:text-4xl font-light tracking-tight text-charcoal">
+                    A Corrida pelo Imóvel Perfeito
+                </h1>
+            </div>
+
+            <!-- Placar em Tempo Real -->
+            <div class="flex items-center gap-6 sm:gap-8 border-t sm:border-t-0 border-muted-line pt-3 sm:pt-0">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-muted-text mb-1">Vidas</p>
+                    <div id="livesDisplay" class="flex items-center gap-1.5 h-7" aria-label="Vidas restantes: 3 de 3">
+                        <!-- Ícones de vida gerados via JS -->
+                    </div>
+                </div>
+                <div class="w-px h-8 bg-muted-line"></div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-muted-text mb-0.5">Recorde Pessoal</p>
+                    <p id="bestScoreDisplay" class="font-display text-xl sm:text-2xl font-light tabular-nums text-muted-text">0 €</p>
+                </div>
+                <div class="w-px h-8 bg-muted-line"></div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-muted-text mb-0.5">Património</p>
+                    <p id="currentScoreDisplay" class="font-display text-xl sm:text-2xl font-medium tabular-nums text-charcoal">0 €</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÁREA DO JOGO (CANVAS RESPONSIVO A TODA A LARGURA DA JANELA) -->
+        <section class="w-full mb-8">
+            <div class="canvas-wrapper rounded-none border-x-0 shadow-[0_2px_20px_rgba(20,20,20,0.02)]">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- Contagem de Moedas e Chaves no topo esquerdo do cenário -->
+                <div class="absolute top-4 left-5 pointer-events-none flex items-center gap-4 text-[11px] font-display text-charcoal bg-white/80 backdrop-blur-[2px] border border-muted-line/70 px-3 py-1.5">
+                    <span class="flex items-center gap-1.5" title="Chaves apanhadas">
+                        <span class="w-2 h-2 rounded-full bg-bronze inline-block"></span>
+                        <span class="text-muted-text uppercase tracking-[0.12em] text-[10px]">Chaves</span>
+                        <strong id="keysCountDisplay" class="font-medium tabular-nums">0</strong>
+                    </span>
+                    <span class="w-px h-3 bg-muted-line"></span>
+                    <span class="flex items-center gap-1.5" title="Moedas apanhadas">
+                        <span class="w-2 h-2 rounded-full border border-bronze bg-white inline-block"></span>
+                        <span class="text-muted-text uppercase tracking-[0.12em] text-[10px]">Moedas</span>
+                        <strong id="coinsCountDisplay" class="font-medium tabular-nums">0</strong>
+                    </span>
+                </div>
+
+                <!-- Indicador discreto de controlos no topo direito durante o jogo -->
+                <div id="inGameHint" class="hidden absolute top-4 right-5 pointer-events-none text-[10px] uppercase tracking-[0.15em] text-muted-text/75">
+                    Espaço / ↑: Saltos Ilimitados &nbsp;•&nbsp; ↓: Baixar
+                </div>
+
+                <!-- OVERLAY GAME OVER -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-paper/95 backdrop-blur-sm flex flex-col items-center justify-center p-5 sm:p-8 z-20 fade-in overflow-y-auto">
+                    <div class="w-full max-w-lg text-center">
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-bronze font-medium mb-1">Fim de Visita</p>
+                        <h2 class="font-display text-2xl sm:text-3xl font-light text-charcoal mb-1">
+                            Património Final: <span id="finalScoreText" class="font-medium tabular-nums">0 €</span>
+                        </h2>
+                        <p class="text-xs text-muted-text font-light mb-5">
+                            Registe o seu nome e email para entrar no Top 10 e receber informações exclusivas de Nuno Mendonça.
+                        </p>
+
+                        <!-- Formulário de Registo no Ranking -->
+                        <form id="scoreForm" class="space-y-3 text-left max-w-sm mx-auto">
+                            <div>
+                                <label for="playerName" class="block text-[10px] uppercase tracking-[0.16em] text-muted-text mb-1">Nome ou Alcunha</label>
+                                <input id="playerName" type="text" required maxlength="24" placeholder="Ex.: Sofia Almeida" class="editorial-input w-full px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="playerEmail" class="block text-[10px] uppercase tracking-[0.16em] text-muted-text mb-1">Email (Obrigatório para registo)</label>
+                                <input id="playerEmail" type="email" required placeholder="seu.email@exemplo.pt" class="editorial-input w-full px-3.5 py-2.5 text-sm">
+                                <p class="text-[10px] text-muted-text/80 mt-1 font-light">O seu email não será exibido publicamente na tabela.</p>
+                            </div>
+
+                            <div id="formError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-2"></div>
+
+                            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                                <button id="submitScoreBtn" type="submit" class="btn-primary flex-1 py-2.5 px-5 text-[11px] uppercase tracking-[0.2em] font-medium cursor-pointer">
+                                    Registar Pontuação
+                                </button>
+                                <button id="playAgainBtn1" type="button" class="btn-outline py-2.5 px-5 text-[11px] uppercase tracking-[0.2em] font-medium cursor-pointer">
+                                    Jogar Novamente
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Mensagem de Sucesso após Submissão -->
+                        <div id="submitSuccessBox" class="hidden max-w-md mx-auto bg-white border border-bronze/50 p-5 text-center fade-in">
+                            <div class="w-8 h-8 rounded-full border border-bronze flex items-center justify-center mx-auto mb-3 text-bronze">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-base font-medium text-charcoal mb-1.5">Classificação Registada com Sucesso</h3>
+                            <p class="text-xs text-muted-text font-light leading-relaxed mb-4">
+                                Foi enviado um email com informações exclusivas de <strong class="text-charcoal font-medium">Nuno Mendonça (www.nunomendonca.com)</strong> e o resumo da sua pontuação.
+                            </p>
+                            <button id="playAgainBtn2" type="button" class="btn-primary px-8 py-2.5 text-[11px] uppercase tracking-[0.2em] font-medium cursor-pointer">
+                                Voltar a Jogar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controlos táteis dedicados para mobile -->
+            <div class="flex sm:hidden items-center justify-between gap-3 mt-3 px-4">
+                <button id="mobileDuckBtn" type="button" class="flex-1 editorial-border bg-white py-3 text-[11px] uppercase tracking-[0.18em] text-charcoal active:bg-charcoal active:text-white transition-colors">
+                    ↓ Baixar
+                </button>
+                <button id="mobileJumpBtn" type="button" class="flex-1 bg-charcoal text-white py-3 text-[11px] uppercase tracking-[0.18em] active:bg-bronze transition-colors">
+                    ↑ Saltar
+                </button>
+            </div>
+        </section>
+
+        <!-- TABELA DE CLASSIFICAÇÃO (TOP 10) - Visível apenas após concluir o jogo -->
+        <section id="leaderboardSection" class="hidden max-w-5xl mx-auto px-5 sm:px-8 mb-8 fade-in">
+            <div class="bg-white editorial-border p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 border-b border-muted-line mb-4">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.22em] text-bronze font-medium mb-1">Ranking Oficial</p>
+                    <h2 class="font-display text-xl sm:text-2xl font-light text-charcoal">Top 10 Classificação</h2>
+                </div>
+                <p id="leaderboardStatus" class="text-[11px] uppercase tracking-[0.14em] text-muted-text">
+                    Atualizado em tempo real
+                </p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-muted-line text-[10px] uppercase tracking-[0.18em] text-muted-text">
+                            <th class="py-3 pr-4 font-medium w-16">Pos.</th>
+                            <th class="py-3 px-4 font-medium">Nome</th>
+                            <th class="py-3 px-4 font-medium text-right">Património (€)</th>
+                            <th class="py-3 pl-4 font-medium text-right hidden sm:table-cell">Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody" class="divide-y divide-muted-line/70 text-sm">
+                        <!-- Preenchido via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="w-full border-t border-muted-line mt-12">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] uppercase tracking-[0.16em] text-muted-text">
+            <p>© <span id="currentYear"></span> Nuno Mendonça • Consultoria Imobiliária</p>
+            <a href="https://www.nunomendonca.com" target="_blank" rel="noopener noreferrer" class="hover:text-bronze transition-colors">
+                www.nunomendonca.com
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 3. CLASSIFICAÇÃO TOP 10 (localStorage inicialmente em branco)
+        // =========================================================================
+        const STORAGE_KEY_LEADERBOARD = 'nunomendonca_imob_leaderboard_v2';
+        const STORAGE_KEY_BEST = 'nunomendonca_imob_best_v2';
+
+        const DEFAULT_LEADERBOARD = [];
+
+        function loadLeaderboard() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LEADERBOARD);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY_LEADERBOARD, JSON.stringify(DEFAULT_LEADERBOARD));
+                    return [];
+                }
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) {
+                console.warn('Não foi possível ler o localStorage:', e);
+            }
+            return [];
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function formatPtDate(isoString) {
+            try {
+                const d = new Date(isoString);
+                if (isNaN(d.getTime())) return '—';
+                return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch {
+                return '—';
+            }
+        }
+
+        function formatEuro(value) {
+            const num = Math.floor(Number(value) || 0);
+            return `${num.toLocaleString('pt-PT')} €`;
+        }
+
+        // =========================================================================
+        // 2. INTEGRAÇÃO DO ENVIO DE EMAIL (EmailJS / Formspree / API própria)
+        // =========================================================================
+        /**
+         * Função pronta para integração com um serviço real de envio de emails.
+         * Para ativar no seu site www.nunomendonca.com, descomente uma das opções abaixo.
+         *
+         * @param {string} email          - Email do jogador
+         * @param {string} name           - Nome ou alcunha do jogador
+         * @param {string} scoreFormatted - Pontuação final formatada em Euros (ex.: "18.500 €")
+         */
+        async function sendWelcomeEmail(email, name, scoreFormatted) {
+            console.info(`[sendWelcomeEmail] Envio preparado para ${email} (${name}) — Património: ${scoreFormatted}`);
+
+            /*
+            // OPÇÃO A: Formspree (Simples e gratuito)
+            // 1. Crie um formulário em https://formspree.io/ e substitua O_SEU_ID
+            await fetch('https://formspree.io/f/O_SEU_ID', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    email: email,
+                    name: name,
+                    score: scoreFormatted,
+                    subject: `Obrigado por jogar! A sua classificação: ${scoreFormatted} | Nuno Mendonça`,
+                    message: `Olá ${name},\n\nParabéns pelos ${scoreFormatted} acumulados em "A Corrida pelo Imóvel Perfeito"!\nVisite www.nunomendonca.com para descobrir oportunidades imobiliárias exclusivas.\n\nCom os melhores cumprimentos,\nNuno Mendonça`
+                })
+            });
+            */
+
+            /*
+            // OPÇÃO B: EmailJS
+            // 1. Inclua o SDK EmailJS no <head> e configure o seu service_id e template_id
+            await emailjs.send('SEU_SERVICE_ID', 'SEU_TEMPLATE_ID', {
+                to_email: email,
+                to_name: name,
+                score: scoreFormatted,
+                site_url: 'https://www.nunomendonca.com'
+            });
+            */
+
+            // Simulação assíncrona bem-sucedida para o ambiente de preview
+            return Promise.resolve({ ok: true });
+        }
+
+        function saveLeaderboardEntry(name, scoreValue) {
+            const entries = loadLeaderboard();
+            // Não guardamos nem expomos emails no ranking público
+            entries.push({
+                name: name,
+                score: Math.floor(scoreValue),
+                date: new Date().toISOString()
+            });
+            entries.sort((a, b) => b.score - a.score);
+            const top10 = entries.slice(0, 10);
+            try {
+                localStorage.setItem(STORAGE_KEY_LEADERBOARD, JSON.stringify(top10));
+            } catch (e) {
+                console.warn('Não foi possível guardar no localStorage:', e);
+            }
+            renderLeaderboard(top10);
+        }
+
+        function renderLeaderboard(entries) {
+            const tbody = document.getElementById('leaderboardBody');
+            const status = document.getElementById('leaderboardStatus');
+
+            const sorted = [...entries].sort((a, b) => b.score - a.score).slice(0, 10);
+            status.textContent = `${sorted.length} ${sorted.length === 1 ? 'registo' : 'registos'}`;
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-10 text-center text-xs text-muted-text font-light">
+                            Ainda não existem registos. Seja o primeiro a entrar no Ranking Oficial!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map((entry, idx) => {
+                const pos = idx + 1;
+                const badgeClass = pos === 1 ? 'text-bronze font-semibold' : (pos <= 3 ? 'text-charcoal font-medium' : 'text-muted-text');
+                return `
+                    <tr class="hover:bg-paper/70 transition-colors">
+                        <td class="py-3.5 pr-4 font-display tabular-nums ${badgeClass}">${String(pos).padStart(2, '0')}</td>
+                        <td class="py-3.5 px-4 font-medium text-charcoal">${escapeHtml(entry.name)}</td>
+                        <td class="py-3.5 px-4 text-right font-display tabular-nums text-charcoal">${formatEuro(entry.score)}</td>
+                        <td class="py-3.5 pl-4 text-right text-xs text-muted-text hidden sm:table-cell">${entry.date ? formatPtDate(entry.date) : '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. ÁUDIO MINIMALISTA (Web Audio API — sem ficheiros externos)
+        // =========================================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(440, now + 0.11);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            } else if (type === 'doublejump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+                gain.gain.setValueAtTime(0.075, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            } else if (type === 'coin') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(660, now);
+                osc.frequency.setValueAtTime(880, now + 0.05);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            } else if (type === 'key') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(587.33, now); // D5
+                osc.frequency.setValueAtTime(880, now + 0.06); // A5
+                osc.frequency.setValueAtTime(1174.66, now + 0.12); // D6
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.26);
+            } else if (type === 'hit') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            } else if (type === 'gameover') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.exponentialRampToValueAtTime(85, now + 0.28);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.32);
+            }
+        }
+
+        // =========================================================================
+        // 5. MOTOR DO JOGO (CANVAS HTML5 RESPONSIVO)
+        // =========================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Referências DOM
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const inGameHint = document.getElementById('inGameHint');
+        const currentScoreDisplay = document.getElementById('currentScoreDisplay');
+        const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const keysCountDisplay = document.getElementById('keysCountDisplay');
+        const coinsCountDisplay = document.getElementById('coinsCountDisplay');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const scoreForm = document.getElementById('scoreForm');
+        const submitSuccessBox = document.getElementById('submitSuccessBox');
+        const formError = document.getElementById('formError');
+
+        // Dimensões lógicas
+        let width = 900;
+        let height = 480;
+        let groundY = 432;
+
+        // Estado do Jogo
+        let gameState = 'IDLE'; // IDLE | PLAYING | GAMEOVER
+        let animationFrameId = null;
+        let lastTime = 0;
+        let score = 0;
+        let keysCollected = 0;
+        let coinsCollected = 0;
+        const maxLives = 3;
+        let lives = maxLives;
+        let invulnerableTimer = 0;
+        let respawnState = 'NONE'; // 'NONE' | 'FALLING'
+        let respawnTimer = 0;
+        let bestScore = Number(localStorage.getItem(STORAGE_KEY_BEST) || 0);
+        let baseSpeed = 320;
+        let speed = 320;
+        let speedTier = 0;
+        let goldHousesSpawned = 0;
+        let spawnTimer = 0;
+        let bonusTimer = 0;
+        let bgOffset = 0;
+
+        // Coleções
+        let obstacles = [];
+        let collectibles = [];
+        let particles = [];
+        let floatingTexts = [];
+        let skylineBuildings = [];
+        let clouds = [];
+
+        // Personagem (Agente Imobiliário em silhueta vetorial com salto calibrado e duplo)
+        const player = {
+            x: 85,
+            y: 0,
+            width: 30,
+            height: 54,
+            duckHeight: 28,
+            vy: 0,
+            gravity: 1750,
+            jumpForce: -590,
+            doubleJumpForce: -520,
+            isGrounded: true,
+            isDucking: false,
+            jumpsUsed: 0,
+            maxJumps: Infinity,
+            isJumpHeld: false,
+            runFrame: 0
+        };
+
+        function updateLivesUI() {
+            if (!livesDisplay) return;
+            livesDisplay.setAttribute('aria-label', `Vidas restantes: ${lives} de ${maxLives}`);
+            let html = '';
+            for (let i = 0; i < maxLives; i++) {
+                const active = i < lives;
+                html += `<svg class="w-4 h-4 transition-all duration-200 ${active ? 'text-bronze scale-100' : 'text-muted-line scale-90'}" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>`;
+            }
+            livesDisplay.innerHTML = html;
+        }
+
+        function loseLife(reasonText = '-1 VIDA') {
+            if (invulnerableTimer > 0 || respawnState !== 'NONE' || gameState !== 'PLAYING') return;
+            lives = Math.max(0, lives - 1);
+            updateLivesUI();
+            spawnFloatingText(player.x + player.width / 2, Math.max(28, player.y - 10), reasonText, '#991B1B');
+            spawnDust(player.x + player.width / 2, player.y + player.height / 2, 12);
+
+            if (lives <= 0) {
+                endGame();
+            } else {
+                // O boneco cai e depois ressuscita para continuar o percurso
+                respawnState = 'FALLING';
+                respawnTimer = 0.72;
+                invulnerableTimer = 2.0;
+                player.vy = -260;
+                player.isGrounded = false;
+                player.isDucking = false;
+                playSound('hit');
+            }
+        }
+
+        function startGame() {
+            getAudioCtx();
+            gameState = 'PLAYING';
+            score = 0;
+            keysCollected = 0;
+            coinsCollected = 0;
+            updateCollectiblesUI();
+            lives = maxLives;
+            invulnerableTimer = 0;
+            respawnState = 'NONE';
+            respawnTimer = 0;
+            updateLivesUI();
+            speed = baseSpeed;
+            speedTier = 0;
+            goldHousesSpawned = 0;
+            obstacles = [];
+            collectibles = [];
+            particles = [];
+            floatingTexts = [];
+            spawnTimer = 1.0;
+            bonusTimer = 1.3;
+
+            player.isDucking = false;
+            player.isGrounded = true;
+            player.vy = 0;
+            player.jumpsUsed = 0;
+            player.isJumpHeld = false;
+            player.y = groundY - player.height;
+
+            gameOverOverlay.classList.add('hidden');
+            inGameHint.classList.remove('hidden');
+            const leaderboardSection = document.getElementById('leaderboardSection');
+            const scrollLeaderboardBtn = document.getElementById('scrollLeaderboardBtn');
+            if (leaderboardSection) leaderboardSection.classList.add('hidden');
+            if (scrollLeaderboardBtn) scrollLeaderboardBtn.classList.add('hidden');
+
+            // Resetar formulário
+            scoreForm.classList.remove('hidden');
+            submitSuccessBox.classList.add('hidden');
+            formError.classList.add('hidden');
+            updateScoreUI();
+
+            lastTime = performance.now();
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function endGame() {
+            gameState = 'GAMEOVER';
+            playSound('gameover');
+            inGameHint.classList.add('hidden');
+
+            const finalScore = Math.floor(score);
+            if (finalScore > bestScore) {
+                bestScore = finalScore;
+                try { localStorage.setItem(STORAGE_KEY_BEST, String(bestScore)); } catch {}
+                bestScoreDisplay.textContent = formatEuro(bestScore);
+            }
+
+            finalScoreText.textContent = formatEuro(finalScore);
+            gameOverOverlay.classList.remove('hidden');
+            const leaderboardSection = document.getElementById('leaderboardSection');
+            const scrollLeaderboardBtn = document.getElementById('scrollLeaderboardBtn');
+            if (leaderboardSection) leaderboardSection.classList.remove('hidden');
+            if (scrollLeaderboardBtn) scrollLeaderboardBtn.classList.remove('hidden');
+            renderLeaderboard(loadLeaderboard());
+            drawScene();
+        }
+
+        function jump() {
+            if (gameState !== 'PLAYING') return;
+            if (player.isGrounded) {
+                player.vy = player.jumpForce;
+                player.isGrounded = false;
+                player.isDucking = false;
+                player.jumpsUsed = 1;
+                playSound('jump');
+                spawnDust(player.x + player.width / 2, groundY, 6);
+            } else {
+                // Saltos ilimitados no ar para superar prédios altos e apanhar chaves
+                player.vy = player.doubleJumpForce;
+                player.jumpsUsed++;
+                player.isDucking = false;
+                playSound('doublejump');
+                spawnDust(player.x + player.width / 2, player.y + player.height, 6);
+            }
+        }
+
+        function setDuck(active) {
+            if (gameState !== 'PLAYING') return;
+            if (active && !player.isGrounded) {
+                // Queda rápida
+                player.vy = Math.max(player.vy, 640);
+            }
+            player.isDucking = active;
+        }
+
+        function spawnDust(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: -40 - Math.random() * 60,
+                    vy: -15 - Math.random() * 45,
+                    size: 2 + Math.random() * 2.5,
+                    alpha: 0.65,
+                    color: '#B89B5E'
+                });
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color = '#B89B5E') {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                vy: -45,
+                alpha: 1
+            });
+        }
+
+        function spawnSkylineBuilding(x) {
+            const w = 36 + Math.random() * 46;
+            const h = 45 + Math.random() * 95;
+            skylineBuildings.push({ x, w, h });
+        }
+
+        function initSkyline() {
+            skylineBuildings = [];
+            let x = 0;
+            while (x < width + 120) {
+                spawnSkylineBuilding(x);
+                x += 40 + Math.random() * 55;
+            }
+        }
+
+        function initClouds() {
+            clouds = [];
+            for (let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: Math.random() * (width + 200) - 100,
+                    y: 32 + Math.random() * 110,
+                    scale: 0.7 + Math.random() * 0.65,
+                    speed: 14 + Math.random() * 18
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(320, Math.floor(rect.width));
+            height = Math.max(300, Math.floor(rect.height));
+            groundY = height - 48;
+
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (player.isGrounded) {
+                player.y = groundY - (player.isDucking ? player.duckHeight : player.height);
+            }
+            if (!skylineBuildings.length) initSkyline();
+            if (!clouds.length) initClouds();
+            drawScene();
+        }
+
+        function getSpeedTier(currentScore) {
+            if (currentScore < 50000) return 0;
+            // 50k -> 1, 100k -> 2, 200k -> 3, 400k -> 4, ...
+            return Math.floor(Math.log2(currentScore / 50000)) + 1;
+        }
+
+        function getBankPenalty(currentScore) {
+            if (currentScore >= 500000) {
+                return Math.floor(currentScore / 100000) * 10000;
+            }
+            if (currentScore >= 200000) return 20000;
+            if (currentScore >= 100000) return 10000;
+            return 5000;
+        }
+
+        function spawnObstacle() {
+            // Limite de casas douradas: 1 até 100k, 2 até 200k, 3 até 300k, etc.
+            const maxGoldHousesAllowed = Math.floor(Math.max(0, score) / 100000) + 1;
+            const canSpawnGoldHouse = goldHousesSpawned < maxGoldHousesAllowed;
+
+            const roll = Math.random();
+            let obs;
+
+            if (canSpawnGoldHouse && roll < 0.08) {
+                // Moradia Dourada (+50.000 € de bónus, elevada no ar para ser mais difícil de apanhar)
+                goldHousesSpawned++;
+                const floatOffset = 95 + Math.floor(Math.random() * 145);
+                obs = {
+                    type: 'gold_house',
+                    x: width + 40,
+                    y: Math.max(40, groundY - 70 - floatOffset),
+                    w: 72,
+                    h: 72,
+                    hit: false
+                };
+            } else if (roll < 0.22) {
+                // Prédio alto (exige vários saltos para ultrapassar)
+                const bHeight = 148 + Math.floor(Math.random() * 44);
+                obs = {
+                    type: 'building_tall',
+                    x: width + 40,
+                    y: groundY - bHeight,
+                    w: 48,
+                    h: bHeight
+                };
+            } else if (roll < 0.36) {
+                // Prédio médio / pequeno
+                const bHeight = 76;
+                obs = {
+                    type: 'building_small',
+                    x: width + 40,
+                    y: groundY - bHeight,
+                    w: 44,
+                    h: bHeight
+                };
+            } else if (roll < 0.50) {
+                // Moradia (algumas maiores, de 2 pisos)
+                const isBigHouse = Math.random() > 0.45;
+                const hHeight = isBigHouse ? 84 : 58;
+                const hWidth = isBigHouse ? 72 : 58;
+                obs = {
+                    type: 'house',
+                    isBig: isBigHouse,
+                    x: width + 40,
+                    y: groundY - hHeight,
+                    w: hWidth,
+                    h: hHeight
+                };
+            } else if (roll < 0.62) {
+                // Conjunto de casas em banda
+                obs = {
+                    type: 'townhouses',
+                    x: width + 40,
+                    y: groundY - 48,
+                    w: 96,
+                    h: 48
+                };
+            } else if (roll < 0.72) {
+                // Banco normal (retira 5.000 €, pode ficar negativo)
+                obs = {
+                    type: 'bank',
+                    penalty: 5000,
+                    label: 'BANCO',
+                    x: width + 40,
+                    y: groundY - 64,
+                    w: 72,
+                    h: 64,
+                    hit: false
+                };
+            } else if (roll < 0.80) {
+                // Finanças (retira 1/3 da classificação atual)
+                obs = {
+                    type: 'financas',
+                    x: width + 40,
+                    y: groundY - 72,
+                    w: 82,
+                    h: 72,
+                    hit: false
+                };
+            } else {
+                // Avião (obstáculo aéreo a várias altitudes)
+                const altOptions = [groundY - 125, groundY - 190, groundY - 260, groundY - 320];
+                const altY = altOptions[Math.floor(Math.random() * altOptions.length)];
+                obs = {
+                    type: 'airplane',
+                    x: width + 40,
+                    y: Math.max(24, altY),
+                    w: 72,
+                    h: 22,
+                    speedExtra: 90 + Math.random() * 80
+                };
+            }
+
+            // Ocasionalmente colocar um colecionável por cima dos imóveis (mais chaves à medida que fica mais rápido)
+            const keyChance = Math.min(0.75, 0.38 + speedTier * 0.08);
+            if (obs.type !== 'airplane' && obs.type !== 'gold_house' && Math.random() > 0.25) {
+                const isKey = Math.random() < keyChance;
+                collectibles.push({
+                    kind: isKey ? 'key' : 'coin',
+                    value: isKey ? 5000 : 1000,
+                    x: obs.x + obs.w / 2,
+                    y: obs.y - (isKey ? 44 : 40),
+                    r: isKey ? 14 : 12,
+                    bobPhase: Math.random() * Math.PI * 2
+                });
+            }
+
+            obstacles.push(obs);
+        }
+
+        function spawnCoinArc() {
+            const count = 5 + Math.floor(Math.random() * 3); // 5 a 7 moedas seguidas
+            const startX = width + 60;
+            const spacingX = 36;
+            const baseHeightOptions = [groundY - 55, groundY - 125, groundY - 195];
+            const baseY = baseHeightOptions[Math.floor(Math.random() * baseHeightOptions.length)];
+            const arcHeight = 52 + Math.random() * 30;
+
+            for (let i = 0; i < count; i++) {
+                const t = i / (count - 1); // 0 -> 1
+                const archOffset = Math.sin(t * Math.PI) * arcHeight;
+                const cx = startX + i * spacingX;
+                const cy = Math.max(40, baseY - archOffset);
+                if (isPositionClearOfObstacles(cx, cy, 32)) {
+                    collectibles.push({
+                        kind: 'coin',
+                        value: 1000,
+                        x: cx,
+                        y: cy,
+                        r: 12,
+                        bobPhase: i * 0.45
+                    });
+                }
+            }
+        }
+
+        function isPositionClearOfObstacles(cx, cy, margin = 34) {
+            for (const o of obstacles) {
+                if (
+                    cx > o.x - margin &&
+                    cx < o.x + o.w + margin &&
+                    cy > o.y - margin &&
+                    cy < o.y + o.h + margin
+                ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function spawnCollectible() {
+            // ~20% de probabilidade de surgir um arco de moedas bónus
+            if (Math.random() < 0.20) {
+                spawnCoinArc();
+                return;
+            }
+
+            // À medida que fica mais rápido (speedTier), aparecem mais chaves
+            const keyChance = Math.min(0.75, 0.38 + speedTier * 0.08);
+            const isKey = Math.random() < keyChance;
+            // Alturas desde o chão (groundY - 26) até perto das nuvens (groundY - 340)
+            const heightOptions = [
+                groundY - 26,
+                groundY - 75,
+                groundY - 145,
+                groundY - 225,
+                groundY - 300,
+                groundY - 340
+            ];
+            const xPos = width + 60;
+            const validHeights = heightOptions.filter((yPos) => isPositionClearOfObstacles(xPos, yPos, 36));
+            if (validHeights.length === 0) return;
+
+            const chosenY = validHeights[Math.floor(Math.random() * validHeights.length)];
+
+            collectibles.push({
+                kind: isKey ? 'key' : 'coin',
+                value: isKey ? 5000 : 1000,
+                x: xPos,
+                y: chosenY,
+                r: isKey ? 14 : 12,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function gameLoop(timestamp) {
+            if (gameState !== 'PLAYING') return;
+            const dt = Math.min(0.05, Math.max(0, (timestamp - lastTime) / 1000));
+            lastTime = timestamp;
+
+            update(dt);
+            bgOffset += (speed / 60) * dt;
+            drawScene();
+
+            if (gameState === 'PLAYING') {
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function update(dt) {
+            if (respawnState === 'FALLING') {
+                respawnTimer -= dt;
+                player.vy += 1200 * dt;
+                player.y += player.vy * dt;
+
+                // Animação de partículas enquanto cai
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.alpha -= dt * 1.4;
+                    if (pt.alpha <= 0) particles.splice(i, 1);
+                }
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y += ft.vy * dt;
+                    ft.alpha -= dt * 1.1;
+                    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+                }
+
+                if (respawnTimer <= 0) {
+                    // Ressuscita e continua o percurso
+                    respawnState = 'NONE';
+                    player.y = groundY - player.height;
+                    player.vy = 0;
+                    player.isGrounded = true;
+                    player.jumpsUsed = 0;
+                    spawnDust(player.x + player.width / 2, groundY, 10);
+                    spawnFloatingText(player.x + player.width / 2, player.y - 14, 'DE VOLTA!', '#B89B5E');
+                }
+                return;
+            }
+
+            if (invulnerableTimer > 0) {
+                invulnerableTimer = Math.max(0, invulnerableTimer - dt);
+            }
+
+            // Aumento progressivo do património em Euros (€) com a distância
+            score += dt * (45 + (speed - baseSpeed) * 0.15);
+
+            // Velocidade constante por patamares: 50k, 100k, 200k, 400k...
+            const newTier = getSpeedTier(score);
+            if (newTier > speedTier) {
+                speedTier = newTier;
+                spawnFloatingText(player.x + player.width / 2, Math.max(40, player.y - 24), `VELOCIDADE + (NÍVEL ${speedTier})`, '#141414');
+            }
+            speed = Math.min(760, baseSpeed + speedTier * 65);
+            updateScoreUI();
+            // Gerar obstáculos (dificuldade aumenta ligeiramente com o nível de velocidade)
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnObstacle();
+                const minGap = Math.max(0.68, 1.68 - speedTier * 0.16);
+                spawnTimer = minGap + Math.random() * Math.max(0.28, 0.55 - speedTier * 0.04);
+            }
+            if (skylineBuildings.length && skylineBuildings[0].x + skylineBuildings[0].w < -60) {
+                skylineBuildings.shift();
+                const lastB = skylineBuildings[skylineBuildings.length - 1];
+                const nextX = lastB ? lastB.x + lastB.w + 18 + Math.random() * 35 : width + 20;
+                spawnSkylineBuilding(nextX);
+            }
+
+            // Nuvens minimalistas no céu
+            for (const cl of clouds) {
+                cl.x -= cl.speed * dt;
+                if (cl.x < -140) {
+                    cl.x = width + 80 + Math.random() * 80;
+                    cl.y = 32 + Math.random() * 110;
+                    cl.scale = 0.7 + Math.random() * 0.65;
+                    cl.speed = 14 + Math.random() * 18;
+                }
+            }
+
+            // Física do jogador (salto variável calibrado ao segurar Space / Seta para Cima)
+            const currentH = player.isDucking && player.isGrounded ? player.duckHeight : player.height;
+            if (!player.isGrounded) {
+                const effectiveGravity = (player.isJumpHeld && player.vy < 0) ? player.gravity * 0.78 : player.gravity;
+                player.vy += effectiveGravity * dt;
+                player.y += player.vy * dt;
+
+                // Limite superior suave (teto do ecrã): impede sair do ecrã sem tirar vida
+                if (player.y < 0) {
+                    player.y = 0;
+                    player.vy = Math.max(0, player.vy);
+                }
+
+                if (player.y >= groundY - currentH) {
+                    player.y = groundY - currentH;
+                    player.vy = 0;
+                    player.isGrounded = true;
+                    player.jumpsUsed = 0;
+                }
+            } else {
+                player.y = groundY - currentH;
+                player.runFrame += dt * (speed / 30);
+            }
+
+            // Gerar Chaves e Moedas Douradas (€)
+            bonusTimer -= dt;
+            if (bonusTimer <= 0) {
+                spawnCollectible();
+                bonusTimer = 1.1 + Math.random() * 0.9;
+            }
+
+            // Hitbox ligeiramente permissiva
+            const pBox = {
+                x: player.x + 5,
+                y: player.y + 4,
+                w: player.width - 10,
+                h: currentH - 6
+            };
+
+            // Atualizar obstáculos e colisões
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                const obsSpeed = o.type === 'airplane' ? speed + (o.speedExtra || 100) : speed;
+                o.x -= obsSpeed * dt;
+
+                if (
+                    pBox.x < o.x + o.w - 4 &&
+                    pBox.x + pBox.w > o.x + 4 &&
+                    pBox.y < o.y + o.h - 3 &&
+                    pBox.y + pBox.h > o.y + 3
+                ) {
+                    if (o.type === 'bank' || o.type === 'bank_large') {
+                        if (!o.hit) {
+                            o.hit = true;
+                            const dynamicPenalty = getBankPenalty(score);
+                            score -= dynamicPenalty; // Pode ficar negativo
+                            updateScoreUI();
+                            playSound('hit');
+                            spawnDust(player.x + player.width / 2, player.y + player.height / 2, 10);
+                            spawnFloatingText(o.x + o.w / 2, o.y - 12, `-${formatEuro(dynamicPenalty)} (BANCO)`, '#991B1B');
+                        }
+                    } else if (o.type === 'financas') {
+                        if (!o.hit) {
+                            o.hit = true;
+                            const tax = score > 0 ? Math.round(score / 3) : 0;
+                            if (tax > 0) {
+                                score -= tax;
+                                updateScoreUI();
+                                spawnFloatingText(o.x + o.w / 2, o.y - 12, `-${formatEuro(tax)} (FINANÇAS)`, '#991B1B');
+                            } else {
+                                spawnFloatingText(o.x + o.w / 2, o.y - 12, 'FINANÇAS (0 €)', '#991B1B');
+                            }
+                            playSound('hit');
+                            spawnDust(player.x + player.width / 2, player.y + player.height / 2, 10);
+                        }
+                    } else if (o.type === 'gold_house') {
+                        if (!o.hit) {
+                            o.hit = true;
+                            score += 25000;
+                            updateScoreUI();
+                            playSound('key');
+                            spawnDust(o.x + o.w / 2, o.y + o.h / 2, 16);
+                            spawnFloatingText(o.x + o.w / 2, o.y - 16, '+25.000 € BÓNUS!', '#B89B5E');
+                        }
+                    } else {
+                        loseLife('-1 VIDA');
+                        if (gameState !== 'PLAYING') return;
+                    }
+                }
+
+                if (o.x + o.w < -120) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Atualizar colecionáveis (chaves e moedas)
+            for (let i = collectibles.length - 1; i >= 0; i--) {
+                const c = collectibles[i];
+                c.x -= speed * dt;
+                c.bobPhase += dt * 4.5;
+                const drawY = c.y + Math.sin(c.bobPhase) * 4;
+
+                const closestX = Math.max(pBox.x, Math.min(c.x, pBox.x + pBox.w));
+                const closestY = Math.max(pBox.y, Math.min(drawY, pBox.y + pBox.h));
+                const dx = c.x - closestX;
+                const dy = drawY - closestY;
+
+                if (dx * dx + dy * dy <= (c.r + 5) * (c.r + 5)) {
+                    score += c.value;
+                    if (c.kind === 'key') {
+                        keysCollected++;
+                        playSound('key');
+                        spawnFloatingText(c.x, drawY - 12, `+${formatEuro(c.value)}`, '#B89B5E');
+                    } else {
+                        coinsCollected++;
+                        playSound('coin');
+                        spawnFloatingText(c.x, drawY - 10, `+${formatEuro(c.value)}`, '#9C8147');
+                    }
+                    updateCollectiblesUI();
+                    updateScoreUI();
+                    spawnDust(c.x, drawY, 6);
+                    collectibles.splice(i, 1);
+                    continue;
+                }
+
+                if (c.x < -60) collectibles.splice(i, 1);
+            }
+
+            // Partículas
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.alpha -= dt * 1.4;
+                if (pt.alpha <= 0) particles.splice(i, 1);
+            }
+
+            // Textos flutuantes
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.1;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function updateScoreUI() {
+            currentScoreDisplay.textContent = formatEuro(score);
+        }
+
+        function updateCollectiblesUI() {
+            if (keysCountDisplay) keysCountDisplay.textContent = String(keysCollected);
+            if (coinsCountDisplay) coinsCountDisplay.textContent = String(coinsCollected);
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Céu / Fundo editorial
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+
+            // Nuvens minimalistas
+            ctx.fillStyle = '#F2F0EC';
+            for (const cl of clouds) {
+                ctx.save();
+                ctx.translate(cl.x, cl.y);
+                ctx.scale(cl.scale, cl.scale);
+                ctx.beginPath();
+                ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                ctx.arc(20, -6, 22, 0, Math.PI * 2);
+                ctx.arc(42, 0, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Skyline de fundo
+            ctx.fillStyle = '#F3F1ED';
+            for (const b of skylineBuildings) {
+                ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
+            }
+
+            // Linha do chão
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(width, groundY);
+            ctx.stroke();
+
+            // Obstáculos
+            for (const o of obstacles) {
+                drawObstacle(o);
+            }
+
+            // Colecionáveis
+            for (const c of collectibles) {
+                const drawY = c.y + Math.sin(c.bobPhase) * 4;
+                if (c.kind === 'key') drawGoldenKey(c.x, drawY);
+                else drawEuroCoin(c.x, drawY);
+            }
+
+            // Jogador
+            drawPlayer();
+
+            // Partículas
+            for (const pt of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.alpha);
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+                ctx.restore();
+            }
+
+            // Textos flutuantes
+            for (const ft of floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.fillStyle = ft.color;
+                ctx.font = '600 12px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function drawPlayer() {
+            const currentH = player.isDucking && player.isGrounded ? player.duckHeight : player.height;
+            const x = player.x;
+            const y = player.y;
+
+            ctx.save();
+            if (respawnState === 'FALLING') {
+                ctx.translate(x + player.width / 2, y + currentH / 2);
+                ctx.rotate((0.72 - respawnTimer) * 6);
+                ctx.translate(-(x + player.width / 2), -(y + currentH / 2));
+            } else if (invulnerableTimer > 0 && Math.floor(invulnerableTimer * 10) % 2 === 0) {
+                ctx.globalAlpha = 0.45;
+            }
+
+            // Corpo / Blazer azul-esverdeado
+            ctx.fillStyle = '#0F766E';
+            ctx.fillRect(x + 6, y + 18, 18, currentH - 26);
+
+            // Camisa branca e gravata azul
+            if (!player.isDucking) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(x + 12, y + 18, 6, 12);
+                ctx.fillStyle = '#2563EB';
+                ctx.fillRect(x + 14, y + 20, 2, 10);
+            }
+
+            // Cabeça
+            ctx.fillStyle = '#E8C5A5';
+            ctx.beginPath();
+            ctx.arc(x + 15, y + 9, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cabelo estilizado
+            ctx.fillStyle = '#141414';
+            ctx.beginPath();
+            ctx.arc(x + 15, y + 6, 8, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            // Óculos
+            ctx.strokeStyle = '#1E3A8A';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(x + 14, y + 7, 6, 4);
+
+            // Pasta de consultor imobiliário (azul-escura)
+            ctx.fillStyle = '#1E3A8A';
+            ctx.fillRect(x + 22, y + currentH - 22, 10, 8);
+
+            // Pernas animadas
+            const legSwing = player.isGrounded ? Math.sin(player.runFrame) * 6 : 5;
+            ctx.strokeStyle = '#0D4F4A';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x + 11, y + currentH - 10);
+            ctx.lineTo(x + 11 + legSwing, y + currentH);
+            ctx.moveTo(x + 19, y + currentH - 10);
+            ctx.lineTo(x + 19 - legSwing, y + currentH);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawGoldenKey(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = '#B89B5E';
+            ctx.fillStyle = '#B89B5E';
+            ctx.lineWidth = 2.2;
+
+            // Aro da chave
+            ctx.beginPath();
+            ctx.arc(-6, 0, 5.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Haste e dentes
+            ctx.beginPath();
+            ctx.moveTo(-0.5, 0);
+            ctx.lineTo(10, 0);
+            ctx.moveTo(6, 0);
+            ctx.lineTo(6, 4.5);
+            ctx.moveTo(9.5, 0);
+            ctx.lineTo(9.5, 4);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawEuroCoin(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#B89B5E';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#9C8147';
+            ctx.font = '600 10px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('€', 0, 0.5);
+            ctx.restore();
+        }
+
+        function drawObstacle(o) {
+            ctx.save();
+            if (o.type === 'building_tall' || o.type === 'building_small') {
+                // Prédio moderno
+                ctx.fillStyle = '#141414';
+                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.fillStyle = '#F8F8F6';
+                const cols = 3;
+                const rows = Math.max(3, Math.floor(o.h / 18));
+                const padX = 8;
+                const padY = 10;
+                const winW = (o.w - padX * 2 - (cols - 1) * 4) / cols;
+                const winH = 8;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const wy = o.y + padY + r * 16;
+                        if (wy + winH < o.y + o.h - 10) {
+                            ctx.fillRect(o.x + padX + c * (winW + 4), wy, winW, winH);
+                        }
+                    }
+                }
+            } else if (o.type === 'house') {
+                // Moradia com telhado e chaminé
+                const roofH = o.isBig ? 22 : 18;
+                const bodyY = o.y + roofH;
+                const bodyH = o.h - roofH;
+
+                ctx.fillStyle = '#141414';
+                ctx.fillRect(o.x + o.w - 16, o.y + 2, 7, 14); // Chaminé
+
+                ctx.fillStyle = '#2B2B2B';
+                ctx.fillRect(o.x + 4, bodyY, o.w - 8, bodyH);
+
+                ctx.fillStyle = '#B89B5E';
+                ctx.beginPath();
+                ctx.moveTo(o.x, bodyY + 1);
+                ctx.lineTo(o.x + o.w / 2, o.y);
+                ctx.lineTo(o.x + o.w, bodyY + 1);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(o.x + 12, bodyY + 8, 10, 10);
+                ctx.fillRect(o.x + o.w - 22, bodyY + 8, 10, 10);
+                ctx.fillRect(o.x + o.w / 2 - 5, bodyY + bodyH - 16, 10, 16);
+            } else if (o.type === 'townhouses') {
+                // Conjunto de 3 casas em banda
+                const unitW = o.w / 3;
+                for (let i = 0; i < 3; i++) {
+                    const ux = o.x + i * unitW;
+                    ctx.fillStyle = i % 2 === 0 ? '#141414' : '#2E2E2E';
+                    ctx.fillRect(ux, o.y + 12, unitW - 1, o.h - 12);
+                    ctx.fillStyle = '#B89B5E';
+                    ctx.beginPath();
+                    ctx.moveTo(ux, o.y + 12);
+                    ctx.lineTo(ux + unitW / 2, o.y);
+                    ctx.lineTo(ux + unitW, o.y + 12);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(ux + 7, o.y + 20, 7, 7);
+                    ctx.fillRect(ux + 16, o.y + 20, 7, 7);
+                    ctx.fillRect(ux + 11, o.y + o.h - 12, 8, 12);
+                }
+            } else if (o.type === 'bank' || o.type === 'bank_large') {
+                ctx.globalAlpha = o.hit ? 0.35 : 1;
+                // Banco em tons avermelhados (retira dinheiro)
+                ctx.fillStyle = '#FEF2F2';
+                ctx.strokeStyle = '#B91C1C';
+                ctx.lineWidth = 1.8;
+                ctx.fillRect(o.x, o.y + 14, o.w, o.h - 14);
+                ctx.strokeRect(o.x, o.y + 14, o.w, o.h - 14);
+
+                // Frontão triangular vermelho
+                ctx.fillStyle = '#B91C1C';
+                ctx.beginPath();
+                ctx.moveTo(o.x - 3, o.y + 14);
+                ctx.lineTo(o.x + o.w / 2, o.y);
+                ctx.lineTo(o.x + o.w + 3, o.y + 14);
+                ctx.closePath();
+                ctx.fill();
+
+                // Colunas vermelhas escuras laterais
+                const cols = o.type === 'bank_large' ? 5 : 4;
+                ctx.fillStyle = '#991B1B';
+                for (let c = 0; c < cols; c++) {
+                    const cx = o.x + 8 + c * ((o.w - 20) / (cols - 1));
+                    ctx.fillRect(cx, o.y + 28, 4, o.h - 32);
+                }
+
+                // Etiqueta BANCO
+                ctx.fillStyle = '#991B1B';
+                ctx.font = '600 9px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(o.label || 'BANCO', o.x + o.w / 2, o.y + 24);
+
+                // Ícone de Nota de Euro no centro
+                const nx = o.x + o.w / 2 - 15;
+                const ny = o.y + 34;
+                ctx.fillStyle = '#DC2626';
+                ctx.strokeStyle = '#7F1D1D';
+                ctx.lineWidth = 1.2;
+                ctx.fillRect(nx, ny, 30, 17);
+                ctx.strokeRect(nx, ny, 30, 17);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 11px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('€', o.x + o.w / 2, ny + 8.5);
+                ctx.textBaseline = 'alphabetic';
+
+                // Etiqueta de aviso no topo (indica que tira dinheiro)
+                ctx.fillStyle = '#7F1D1D';
+                ctx.beginPath();
+                ctx.roundRect(o.x + o.w / 2 - 28, o.y - 18, 56, 15, 3);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '600 8.5px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('- €', o.x + o.w / 2, o.y - 10.5);
+                ctx.textBaseline = 'alphabetic';
+            } else if (o.type === 'financas') {
+                ctx.globalAlpha = o.hit ? 0.35 : 1;
+                // Finanças em tons bordô/vermelho escuro (retira dinheiro)
+                ctx.fillStyle = '#FFF1F2';
+                ctx.strokeStyle = '#9F1239';
+                ctx.lineWidth = 1.8;
+                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.strokeRect(o.x, o.y, o.w, o.h);
+
+                ctx.fillStyle = '#9F1239';
+                ctx.fillRect(o.x, o.y, o.w, 18);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '600 9px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('FINANÇAS', o.x + o.w / 2, o.y + 12);
+
+                // Ícone de Balança (sem texto do valor)
+                const cx = o.x + o.w / 2;
+                const topY = o.y + 28;
+                ctx.strokeStyle = '#9F1239';
+                ctx.fillStyle = '#9F1239';
+                ctx.lineWidth = 1.8;
+
+                // Haste central e base
+                ctx.beginPath();
+                ctx.moveTo(cx, topY);
+                ctx.lineTo(cx, topY + 26);
+                ctx.moveTo(cx - 10, topY + 26);
+                ctx.lineTo(cx + 10, topY + 26);
+                // Barra horizontal
+                ctx.moveTo(cx - 18, topY + 6);
+                ctx.lineTo(cx + 18, topY + 6);
+                ctx.stroke();
+
+                // Prato esquerdo
+                ctx.beginPath();
+                ctx.moveTo(cx - 18, topY + 6);
+                ctx.lineTo(cx - 24, topY + 18);
+                ctx.moveTo(cx - 18, topY + 6);
+                ctx.lineTo(cx - 12, topY + 18);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx - 18, topY + 18, 6, 0, Math.PI, false);
+                ctx.fill();
+
+                // Prato direito
+                ctx.beginPath();
+                ctx.moveTo(cx + 18, topY + 6);
+                ctx.lineTo(cx + 12, topY + 18);
+                ctx.moveTo(cx + 18, topY + 6);
+                ctx.lineTo(cx + 24, topY + 18);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx + 18, topY + 18, 6, 0, Math.PI, false);
+                ctx.fill();
+
+                // Etiqueta de aviso no topo (indica que tira dinheiro)
+                ctx.fillStyle = '#881337';
+                ctx.beginPath();
+                ctx.roundRect(o.x + o.w / 2 - 34, o.y - 18, 68, 15, 3);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '600 8px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('- € IMPOSTO', o.x + o.w / 2, o.y - 10.5);
+                ctx.textBaseline = 'alphabetic';
+            } else if (o.type === 'airplane') {
+                // Avião estilizado (obstáculo aéreo)
+                ctx.fillStyle = '#141414';
+                ctx.beginPath();
+                ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cauda dourada
+                ctx.fillStyle = '#B89B5E';
+                ctx.beginPath();
+                ctx.moveTo(o.x + o.w - 14, o.y + 4);
+                ctx.lineTo(o.x + o.w - 2, o.y - 10);
+                ctx.lineTo(o.x + o.w - 4, o.y + 6);
+                ctx.closePath();
+                ctx.fill();
+
+                // Asa
+                ctx.fillStyle = '#B89B5E';
+                ctx.fillRect(o.x + o.w / 2 - 10, o.y + o.h / 2 - 2, 22, 6);
+
+                // Janelas
+                ctx.fillStyle = '#FFFFFF';
+                for (let w = 0; w < 4; w++) {
+                    ctx.fillRect(o.x + 18 + w * 9, o.y + o.h / 2 - 4, 4, 3);
+                }
+            } else if (o.type === 'gold_house') {
+                // Moradia Dourada (+50.000 € bónus) com grande destaque visual
+                ctx.globalAlpha = o.hit ? 0.35 : 1;
+                const roofH = 22;
+                const bodyY = o.y + roofH;
+                const bodyH = o.h - roofH;
+                const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.06;
+
+                // Aura exterior pulsante
+                if (!o.hit) {
+                    const grad = ctx.createRadialGradient(
+                        o.x + o.w / 2, o.y + o.h / 2, 10,
+                        o.x + o.w / 2, o.y + o.h / 2, (o.w * 0.85) * pulse
+                    );
+                    grad.addColorStop(0, 'rgba(212, 175, 55, 0.45)');
+                    grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(o.x + o.w / 2, o.y + o.h / 2, (o.w * 0.85) * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Borda brilhante e corpo dourado
+                ctx.fillStyle = '#D4AF37';
+                ctx.fillRect(o.x + 4, bodyY, o.w - 8, bodyH);
+                ctx.strokeStyle = '#FFF5CC';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(o.x + 4, bodyY, o.w - 8, bodyH);
+
+                // Telhado dourado escuro com brilho
+                ctx.fillStyle = '#9C8147';
+                ctx.beginPath();
+                ctx.moveTo(o.x - 2, bodyY + 1);
+                ctx.lineTo(o.x + o.w / 2, o.y);
+                ctx.lineTo(o.x + o.w + 2, bodyY + 1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#FFF5CC';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Janelas e porta brancas luminosas
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(o.x + 12, bodyY + 9, 12, 10);
+                ctx.fillRect(o.x + o.w - 24, bodyY + 9, 12, 10);
+                ctx.fillRect(o.x + o.w / 2 - 6, bodyY + bodyH - 18, 12, 18);
+
+                // Etiqueta destacada de Bónus
+                ctx.fillStyle = '#141414';
+                ctx.beginPath();
+                ctx.roundRect(o.x + o.w / 2 - 36, o.y - 22, 72, 17, 4);
+                ctx.fill();
+                ctx.fillStyle = '#FDE68A';
+                ctx.font = '600 9px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('★ +25k €', o.x + o.w / 2, o.y - 13.5);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 6. EVENTOS E INTERATIVIDADE
+        // =========================================================================
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                player.isJumpHeld = true;
+                if (e.repeat) return;
+                if (gameState === 'IDLE') startGame();
+                else if (gameState === 'PLAYING') jump();
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                setDuck(true);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                player.isJumpHeld = false;
+            } else if (e.code === 'ArrowDown') {
+                setDuck(false);
+            }
+        });
+
+        // Clique / Toque no canvas
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            player.isJumpHeld = true;
+            if (gameState === 'IDLE') startGame();
+            else if (gameState === 'PLAYING') jump();
+        });
+        window.addEventListener('pointerup', () => {
+            player.isJumpHeld = false;
+        });
+
+        // Controlos dedicados Mobile
+        const mobileJumpBtn = document.getElementById('mobileJumpBtn');
+        const mobileDuckBtn = document.getElementById('mobileDuckBtn');
+        mobileJumpBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            player.isJumpHeld = true;
+            if (gameState === 'IDLE') startGame();
+            else if (gameState === 'PLAYING') jump();
+        });
+        mobileJumpBtn.addEventListener('pointerup', () => { player.isJumpHeld = false; });
+        mobileJumpBtn.addEventListener('pointerleave', () => { player.isJumpHeld = false; });
+        mobileDuckBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setDuck(true); });
+        mobileDuckBtn.addEventListener('pointerup', () => setDuck(false));
+        mobileDuckBtn.addEventListener('pointerleave', () => setDuck(false));
+
+        // Botões principais
+        document.getElementById('playAgainBtn1').addEventListener('click', startGame);
+        document.getElementById('playAgainBtn2').addEventListener('click', startGame);
+
+        // Scroll suave para classificação
+        document.getElementById('scrollLeaderboardBtn').addEventListener('click', () => {
+            document.getElementById('leaderboardSection').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Ligar / Desligar Som
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIconOn').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('soundIconOff').classList.toggle('hidden', soundEnabled);
+        });
+
+        // Submissão do formulário de Classificação
+        scoreForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('playerName');
+            const emailInput = document.getElementById('playerEmail');
+            const submitBtn = document.getElementById('submitScoreBtn');
+
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const finalScore = Math.floor(score);
+            const scoreFormatted = formatEuro(finalScore);
+
+            if (!name || !email) {
+                formError.textContent = 'Por favor, preencha o seu nome e email.';
+                formError.classList.remove('hidden');
+                return;
+            }
+
+            formError.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'A registar...';
+
+            try {
+                // 1. Guardar no Top 10 em localStorage (sem expor email publicamente)
+                saveLeaderboardEntry(name, finalScore);
+
+                // 2. Chamar a função preparada para envio de email
+                await sendWelcomeEmail(email, name, scoreFormatted);
+
+                // 3. Mostrar confirmação elegante
+                scoreForm.classList.add('hidden');
+                submitSuccessBox.classList.remove('hidden');
+            } catch (err) {
+                console.error('Erro ao registar pontuação:', err);
+                formError.textContent = 'Não foi possível registar a pontuação. Tente novamente.';
+                formError.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Registar Pontuação';
+            }
+        });
+
+        // Arranque inicial
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        bestScoreDisplay.textContent = formatEuro(bestScore);
+        updateLivesUI();
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            renderLeaderboard(loadLeaderboard());
+        });
+    </script>
+</body>
+</html>
