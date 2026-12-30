@@ -392,10 +392,10 @@
         async function sendWelcomeEmail(email, name, scoreFormatted) {
             console.info(`[sendWelcomeEmail] Envio preparado para ${email} (${name}) — Património: ${scoreFormatted}`);
 
-            /*
+            
             // OPÇÃO A: Formspree (Simples e gratuito)
             // 1. Crie um formulário em https://formspree.io/ e substitua O_SEU_ID
-            await fetch('https://formspree.io/f/O_SEU_ID', {
+            await fetch('https://formspree.io/f/xljnvgky', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({
@@ -406,18 +406,7 @@
                     message: `Olá ${name},\n\nParabéns pelos ${scoreFormatted} acumulados em "A Corrida pelo Imóvel Perfeito"!\nVisite www.nunomendonca.com para descobrir oportunidades imobiliárias exclusivas.\n\nCom os melhores cumprimentos,\nNuno Mendonça`
                 })
             });
-            */
-
-            /*
-            // OPÇÃO B: EmailJS
-            // 1. Inclua o SDK EmailJS no <head> e configure o seu service_id e template_id
-            await emailjs.send('SEU_SERVICE_ID', 'SEU_TEMPLATE_ID', {
-                to_email: email,
-                to_name: name,
-                score: scoreFormatted,
-                site_url: 'https://www.nunomendonca.com'
-            });
-            */
+            
 
             // Simulação assíncrona bem-sucedida para o ambiente de preview
             return Promise.resolve({ ok: true });
